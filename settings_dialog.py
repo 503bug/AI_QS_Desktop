@@ -1019,21 +1019,30 @@ class SettingsDialog(QDialog):
             lbl.setText('✗ ' + msg)
             lbl.setStyleSheet('color:#dc2626; font-weight:bold;')
 
-    # ==================== API：检查连通性 ====================
-    def _test_api_connection(self):
+    # ==================== API：输入校验（连通性/检测模型共用） ====================
+    def _validate_api_input(self):
+        """「检查连通性」与「检测模型」共用的前置校验。
+        通过时返回 (api_key, base_url, model)；正在测试或未填完时返回 None。"""
         if self._is_testing():
-            return
+            return None
         self._normalize_base_url_field()
         data = self._collect()
         if not data['api_key']:
-            return self._show_test_result(False, '请先填写 API Key', 'api')
+            self._show_test_result(False, '请先填写 API Key', 'api')
+            return None
         if not data['base_url']:
-            return self._show_test_result(False, '请先填写 Base URL', 'api')
+            self._show_test_result(False, '请先填写 Base URL', 'api')
+            return None
+        return data['api_key'], data['base_url'], data['model']
+
+    # ==================== API：检查连通性 ====================
+    def _test_api_connection(self):
+        validated = self._validate_api_input()
+        if validated is None:
+            return
+        api_key, base_url, current_model = validated
 
         self._set_testing('api')
-        api_key = data['api_key']
-        base_url = data['base_url']
-        current_model = data['model']
 
         def run_test():
             working_url, models, used_model, reply = _resolve_working_url(
@@ -1075,23 +1084,19 @@ class SettingsDialog(QDialog):
 
     # ==================== API：检测模型 ====================
     def _test_models(self):
-        if self._is_testing():
+        validated = self._validate_api_input()
+        if validated is None:
             return
-        self._normalize_base_url_field()
-        data = self._collect()
-        if not data['api_key']:
-            return self._show_test_result(False, '请先填写 API Key', 'api')
-        if not data['base_url']:
-            return self._show_test_result(False, '请先填写 Base URL', 'api')
+        api_key, base_url, current_model = validated
 
         self._set_testing('api')
         self.label_test_result.setText('准备检测模型…')
         self.label_test_result.setStyleSheet('color:#6b7280;')
 
         self._model_probe = _ModelProbeWorker(
-            api_key=data['api_key'],
-            base_url=data['base_url'],
-            current_model=data['model'],
+            api_key=api_key,
+            base_url=base_url,
+            current_model=current_model,
         )
         self._model_probe.progress.connect(self._on_model_probe_progress)
         self._model_probe.done.connect(self._on_model_probe_done)

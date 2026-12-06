@@ -8,11 +8,9 @@ Pillow>=10.0
 keyboard>=0.13
 requests>=2.28
 
-# ============ OCR 主引擎（Win10+ 推荐） ============
-rapidocr>=3.0
-onnxruntime>=1.16
-opencv-python>=4.8
-numpy>=1.24
+# ============ OCR 引擎说明 ============
+# OCR 由 tools/ 下的独立 exe 承担（RapidOCR-json / PaddleOCR-json，
+# 已自带 onnxruntime / opencv 等 DLL），Python 侧无需安装 OCR 依赖。
 
 # ============ DeepSeek 网页登录态（可选） ============
 p2d-deepseek>=0.2.4
@@ -24,7 +22,3 @@ p2d-deepseek>=0.2.4
 # xlrd==2.0.1
 # Pillow==9.5.0
 # keyboard==0.13.5
-# numpy==1.21.6
-# onnxruntime==1.14.0
-# rapidocr==2.2.0
-# opencv-python==4.5.5.64
